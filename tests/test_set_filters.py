@@ -136,6 +136,55 @@ class TestSetPlanFilter(unittest.TestCase):
         self.assertEqual(result, "tag:9to9 & tag:tier[0] & enabled:true")
 
 
+class TestRhsmFlagPlanFilter(unittest.TestCase):
+    """RHSM flags use the disjoint rhsm / rhsm_stage tags.
+
+    A stage plan carries rhsm_stage and never rhsm, so the selection flags
+    need one positive term; only --no-rhsm must exclude both tags.
+    """
+
+    def _filter(self, flag=None, tier="tier0"):
+        ctx = _make_ctx()
+        if flag:
+            setattr(ctx.cli_args, flag, True)
+        return _build_plan_filter(_make_spec(tier=tier), ctx)
+
+    def test_no_flag_adds_no_rhsm_terms(self):
+        self.assertNotIn("rhsm", self._filter())
+
+    def test_only_rhsm_mock_cdn_selects_rhsm(self):
+        self.assertEqual(
+            self._filter("only_rhsm_mock_cdn"),
+            "tag:9to9 & tag:tier[0] & tag:rhsm & enabled:true",
+        )
+
+    def test_only_rhsm_stage_cdn_selects_rhsm_stage(self):
+        self.assertEqual(
+            self._filter("only_rhsm_stage_cdn"),
+            "tag:9to9 & tag:tier[0] & tag:rhsm_stage & enabled:true",
+        )
+
+    def test_no_rhsm_excludes_both_tags(self):
+        self.assertEqual(
+            self._filter("no_rhsm"),
+            "tag:9to9 & tag:tier[0] & tag:-rhsm & tag:-rhsm_stage & enabled:true",
+        )
+
+    def test_untiered_variants(self):
+        self.assertEqual(
+            self._filter("only_rhsm_mock_cdn", tier=None),
+            "tag:9to9 & tag:rhsm & enabled:true",
+        )
+        self.assertEqual(
+            self._filter("only_rhsm_stage_cdn", tier=None),
+            "tag:9to9 & tag:rhsm_stage & enabled:true",
+        )
+        self.assertEqual(
+            self._filter("no_rhsm", tier=None),
+            "tag:9to9 & tag:-rhsm & tag:-rhsm_stage & enabled:true",
+        )
+
+
 class TestSetTestFilter(unittest.TestCase):
     """Priority: CLI --test-filter > set test_filter > None."""
 

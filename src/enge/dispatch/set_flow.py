@@ -260,10 +260,15 @@ def _build_plan_filter(spec, ctx):
         only_rhsm_mock_cdn = getattr(ctx.cli_args, "only_rhsm_mock_cdn", False)
         no_rhsm = getattr(ctx.cli_args, "no_rhsm", False)
         only_rhsm_stage_cdn = getattr(ctx.cli_args, "only_rhsm_stage_cdn", False)
-        if only_rhsm_mock_cdn or only_rhsm_stage_cdn:
+        if only_rhsm_mock_cdn:
             additional_filters.append("tag:rhsm")
+            LOGGER.info("Scheduling only 'rhsm' tagged test for execution")
+        elif only_rhsm_stage_cdn:
+            additional_filters.append("tag:rhsm_stage")
+            LOGGER.info("Scheduling only 'rhsm_stage' tagged test for execution")
         elif no_rhsm:
             additional_filters.append("tag:-rhsm")
+            additional_filters.append("tag:-rhsm_stage")
             LOGGER.info("Excluding RHSM-tagged tests from execution")
 
         tier_plan_filter = None

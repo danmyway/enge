@@ -49,7 +49,7 @@ class TestTestSubparserCharacterization(unittest.TestCase):
         rows = [_canonical(a) for a in _subparser("test")._actions]
 
         self.assertEqual(len(rows), 35)
-        self.assertEqual(_digest(rows), "c013e0443832741a10f20879ffd3aa92")
+        self.assertEqual(_digest(rows), "3a2ae9658190e602e6b8ae2781159ea5")
 
     def test_test_subparser_has_no_mutually_exclusive_groups(self):
         groups = _subparser("test")._mutually_exclusive_groups

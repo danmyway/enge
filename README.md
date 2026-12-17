@@ -316,13 +316,13 @@ Enge provides specialized options for testing Red Hat Subscription Manager (RHSM
 - Can be combined with tiers, test sets, or standalone
 
 **`--no-rhsm`**
-- Adds `tag:-rhsm` to the combined plan filter
-- Excludes tests tagged with 'rhsm' from execution
+- Adds `tag:-rhsm` and `tag:-rhsm_stage` to the combined plan filter
+- Excludes tests tagged with 'rhsm' or 'rhsm_stage' from execution
 - Useful for running all tests except RHSM-specific ones
 - Can be combined with tiers, test sets, or standalone
 
 **`--only-rhsm-stage-cdn`**
-- Adds `tag:rhsm` to the combined plan filter (same as `--only-rhsm-mock-cdn`)
+- Adds `tag:rhsm_stage` to the combined plan filter (stage plans carry `rhsm_stage`, not `rhsm`)
 - Additionally configures the stage environment:
   - Sets `RHSM_MODE=stage` in environment variables
   - Sets `product_phase=rc` in TMT context
@@ -352,10 +352,10 @@ enge test --source 9.7 --plan /plans/subscription --only-rhsm-stage-cdn
 **Filter Behavior:**
 - Without RHSM flags: `tag:8to9 & enabled:true`
 - With `--only-rhsm-mock-cdn`: `tag:8to9 & tag:rhsm & enabled:true`
-- With `--no-rhsm`: `tag:8to9 & tag:-rhsm & enabled:true`
-- With `--only-rhsm-stage-cdn`: `tag:8to9 & tag:rhsm & enabled:true` (plus environment variables)
+- With `--no-rhsm`: `tag:8to9 & tag:-rhsm & tag:-rhsm_stage & enabled:true`
+- With `--only-rhsm-stage-cdn`: `tag:8to9 & tag:rhsm_stage & enabled:true` (plus environment variables)
 - With tier: `tag:8to9 & tag:tier[0] & tag:rhsm & enabled:true`
-- With tier and `--no-rhsm`: `tag:8to9 & tag:tier[0] & tag:-rhsm & enabled:true`
+- With tier and `--no-rhsm`: `tag:8to9 & tag:tier[0] & tag:-rhsm & tag:-rhsm_stage & enabled:true`
 
 ###### Compose resolution and target derivation
 
