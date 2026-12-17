@@ -39,8 +39,8 @@ Send requests to Testing Farm conveniently.
 - `--test-filter, --testfilter TESTFILTER` — Filter tests using FMF filter syntax. This allows fine-grained filtering of which tests to run.
 - `--plan-filter, --planfilter PLANFILTER` — Filter plans using FMF filter syntax. This overrides any automatically generated plan filters from --tier.
 - `--only-rhsm-mock-cdn` — Add tag:rhsm to the combined plan filter. This filters tests to only those tagged with 'rhsm'.
-- `--no-rhsm` — Add tag:-rhsm to the combined plan filter. This excludes tests tagged with 'rhsm' from execution.
-- `--only-rhsm-stage-cdn` — Add tag:rhsm to the combined plan filter, set product_phase=rc in TMT context, and set RHSM_MODE=stage in environment variables. This is used for testing RHSM stage environment.
+- `--no-rhsm` — Add tag:-rhsm and tag:-rhsm_stage to the combined plan filter. This excludes tests tagged with 'rhsm' or 'rhsm_stage' from execution.
+- `--only-rhsm-stage-cdn` — Add tag:rhsm_stage to the combined plan filter, set product_phase=rc in TMT context, and set RHSM_MODE=stage in environment variables. This is used for testing RHSM stage environment.
 - `--event EVENT` — Event name for ReportPortal launch gating and attributes. Can also be configured in test set configuration.
 - `--git-url GIT_URL` — URL to the tests metadata repository. If not specified, uses the default one from the config file.
 - `--git-ref GIT_REF` — Git ref (branch, tag, or commit) to checkout the test suite from. If not specified, uses the default one from the config file.
@@ -213,8 +213,8 @@ until nothing is left to rerun. Prints one lineage table at the end
 - `--test-filter, --testfilter TESTFILTER` — Filter tests using FMF filter syntax. This allows fine-grained filtering of which tests to run.
 - `--plan-filter, --planfilter PLANFILTER` — Filter plans using FMF filter syntax. This overrides any automatically generated plan filters from --tier.
 - `--only-rhsm-mock-cdn` — Add tag:rhsm to the combined plan filter. This filters tests to only those tagged with 'rhsm'.
-- `--no-rhsm` — Add tag:-rhsm to the combined plan filter. This excludes tests tagged with 'rhsm' from execution.
-- `--only-rhsm-stage-cdn` — Add tag:rhsm to the combined plan filter, set product_phase=rc in TMT context, and set RHSM_MODE=stage in environment variables. This is used for testing RHSM stage environment.
+- `--no-rhsm` — Add tag:-rhsm and tag:-rhsm_stage to the combined plan filter. This excludes tests tagged with 'rhsm' or 'rhsm_stage' from execution.
+- `--only-rhsm-stage-cdn` — Add tag:rhsm_stage to the combined plan filter, set product_phase=rc in TMT context, and set RHSM_MODE=stage in environment variables. This is used for testing RHSM stage environment.
 - `--event EVENT` — Event name for ReportPortal launch gating and attributes. Can also be configured in test set configuration.
 - `--git-url GIT_URL` — URL to the tests metadata repository. If not specified, uses the default one from the config file.
 - `--git-ref GIT_REF` — Git ref (branch, tag, or commit) to checkout the test suite from. If not specified, uses the default one from the config file.

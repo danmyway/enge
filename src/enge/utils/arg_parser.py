@@ -331,14 +331,14 @@ def _add_dispatch_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--no-rhsm",
         action="store_true",
-        help="Add tag:-rhsm to the combined plan filter. "
-        "This excludes tests tagged with 'rhsm' from execution.",
+        help="Add tag:-rhsm and tag:-rhsm_stage to the combined plan filter. "
+        "This excludes tests tagged with 'rhsm' or 'rhsm_stage' from execution.",
     )
 
     parser.add_argument(
         "--only-rhsm-stage-cdn",
         action="store_true",
-        help="Add tag:rhsm to the combined plan filter, "
+        help="Add tag:rhsm_stage to the combined plan filter, "
         "set product_phase=rc in TMT context, and set RHSM_MODE=stage in environment variables. "
         "This is used for testing RHSM stage environment.",
     )
