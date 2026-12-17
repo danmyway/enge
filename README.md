@@ -2,30 +2,33 @@
 1. [Introduction](#enge)
 2. [Prerequisites](#prerequisites)
    1. [API configuration](#api-configuration)
-       1. [Testing farm API key](#testing-farm-api-key)
+      1. [Testing Farm API key](#testing-farm-api-key)
    2. [Cloud Resources Tag](#cloud-resources-tag)
 3. [Setting up](#setting-up)
    1. [Installation](#installation)
-       1. [Install](#install)
-       2. [Set up the configuration file](#set-up-the-configuration-file)
-          1. [Configuration locations and precedence](#configuration-locations-and-precedence)
-          2. [Default configuration and version check](#default-configuration-and-version-check)
-          3. [System-wide configuration (RPM installs)](#system-wide-configuration-rpm-installs)
+      1. [Enable the copr repository](#enable-the-copr-repository)
+      2. [Install](#install)
+      3. [Set up the configuration file](#set-up-the-configuration-file)
+         1. [Configuration locations and precedence](#configuration-locations-and-precedence)
+         2. [Default configuration and version check](#default-configuration-and-version-check)
+         3. [System-wide configuration (RPM installs)](#system-wide-configuration-rpm-installs)
    2. [Usage](#usage)
-       1. [Commands](#sub-commands)
-          1. [Test](#test)
-             1. [RHSM-Specific Filtering](#rhsm-specific-filtering)
-             2. [Compose resolution and target derivation](#compose-resolution-and-target-derivation)
-          2. [Test Sets](#test-sets)
-          3. [TMT Context Integration](#tmt-context-integration)
-          4. [ReportPortal Integration](#reportportal-integration)
-             1. [ReportPortal Launch Management](#reportportal-launch-management)
-          5. [Report](#report)
-          6. [Run](#run)
-          7. [Rerun](#rerun)
+      1. [Common Options](#common-options)
+      2. [Sub-Commands](#sub-commands)
+         1. [Test](#test)
+            1. [RHSM-Specific Filtering](#rhsm-specific-filtering)
+            2. [Compose resolution and target derivation](#compose-resolution-and-target-derivation)
+         2. [Test Sets](#test-sets)
+         3. [TMT Context Integration](#tmt-context-integration)
+         4. [ReportPortal Integration](#reportportal-integration)
+            1. [ReportPortal Launch Management](#reportportal-launch-management)
+         5. [Report](#report)
+         6. [Compare](#compare)
+         7. [Run](#run)
+         8. [Rerun](#rerun)
+         9. [Cancel](#cancel)
+         10. [Manifest Store and Run History](#manifest-store-and-run-history)
    3. [Troubleshooting configuration and validation](#troubleshooting-configuration-and-validation)
-          8. [Manifest Store and Run History](#manifest-store-and-run-history)
-
 
 ENGE
 =
@@ -939,35 +942,6 @@ enge report --list --since 2026-01-01 --until 2026-06-30
 enge report --since 12h
 ```
 
-## Troubleshooting configuration and validation
-
-**Empty string and None are treated as unset.** If your `enge.toml` sets a key
-to `''` (empty string) or `null`, enge inherits the default from
-`enge_default_config.toml` for that key.  A warning is logged so you know
-the override was ignored.  Validators only fire when *no layer* provides a
-non-empty value.
-
-enge uses a single `ExitCode` enum (`utils/globals.py`). The universal floor applies to every subcommand:
-
-| Code | Meaning |
-|------|---------|
-| 0    | Success |
-| 1    | Unhandled exception |
-| 99   | Configuration error (bad/missing config, invalid endpoint URL) |
-| 130  | Interrupted (Ctrl-C) |
-
-`enge report`, `enge compare` and `enge run` additionally return result-grading codes, since they are the only commands that grade multi-plan result sets:
-
-| Code | Meaning |
-|------|---------|
-| 2    | Ran; at least one test FAILED (no errors) |
-| 3    | Ran; at least one ERROR was hit |
-| 4    | Ran; at least one request had no results (missing/expired) or could not be fetched or graded (Testing Farm unreachable, a 404 for that task, a task's result file failing to download on a server error or timeout — HTTP 5xx, 408, 429, a read timeout; a missing (404) or refused (other 4xx) result file stays an ERROR, 3), or (compare only) a CANCELED task |
-
-When a report run mixes these, the most severe wins: **3 > 2 > 4 > 0** (error-dominates — missing results are rerun candidates and must not mask a real error). `enge test` and `enge rerun` also use code 2 for partial dispatch failure (some requests submitted, some failed), and `enge report` uses it for `--refresh` on an invocation with no run to repair, and for `-i/--input` or `-f/--file` input holding no parseable task ID. `enge compare` always returns 0: it is a comparison/reporting view, not a grading command, so table content (including FAILED/ERROR rows) never changes its exit code. Code 99 still applies if the invocation itself can't be serviced (see below).
-
-`enge run` grades the final state of every test and plan with the same precedence (**3 > 2 > 4 > 0**): its last result ERROR (or no xunit twice in a row) is 3, FAILED is 2, CANCELED or no result is 4, PASSED or SKIPPED is 0. Tasks it stopped waiting for (timed out, unreachable, or left without a cached result) also count as 4. It exits 1 when nothing was dispatched, and 3 when no generation-0 task produced xunit.
-
 ##### Compare
 
 `enge compare` reads the local `results.json` caches written by `enge report` (see `CLAUDE.md` "Results.json format") and builds one unified comparison view across matching runs — it never re-parses xunit or calls Testing Farm. Selectors are the same manifest filters as `enge report` (`--run`, `--set`, `--tier`, `--arch`, `--tag`); `--set` is display-only provenance and never a comparison coordinate.
@@ -1124,3 +1098,32 @@ enge report --run 01J5KXYZ...
 # Filter by structured fields
 enge report --list --set pre-release-smoke --tier tier0 --since 1w
 ```
+
+### Troubleshooting configuration and validation
+
+**Empty string and None are treated as unset.** If your `enge.toml` sets a key
+to `''` (empty string) or `null`, enge inherits the default from
+`enge_default_config.toml` for that key.  A warning is logged so you know
+the override was ignored.  Validators only fire when *no layer* provides a
+non-empty value.
+
+enge uses a single `ExitCode` enum (`utils/globals.py`). The universal floor applies to every subcommand:
+
+| Code | Meaning |
+|------|---------|
+| 0    | Success |
+| 1    | Unhandled exception |
+| 99   | Configuration error (bad/missing config, invalid endpoint URL) |
+| 130  | Interrupted (Ctrl-C) |
+
+`enge report`, `enge compare` and `enge run` additionally return result-grading codes, since they are the only commands that grade multi-plan result sets:
+
+| Code | Meaning |
+|------|---------|
+| 2    | Ran; at least one test FAILED (no errors) |
+| 3    | Ran; at least one ERROR was hit |
+| 4    | Ran; at least one request had no results (missing/expired) or could not be fetched or graded (Testing Farm unreachable, a 404 for that task, a task's result file failing to download on a server error or timeout — HTTP 5xx, 408, 429, a read timeout; a missing (404) or refused (other 4xx) result file stays an ERROR, 3), or (compare only) a CANCELED task |
+
+When a report run mixes these, the most severe wins: **3 > 2 > 4 > 0** (error-dominates — missing results are rerun candidates and must not mask a real error). `enge test` and `enge rerun` also use code 2 for partial dispatch failure (some requests submitted, some failed), and `enge report` uses it for `--refresh` on an invocation with no run to repair, and for `-i/--input` or `-f/--file` input holding no parseable task ID. `enge compare` always returns 0: it is a comparison/reporting view, not a grading command, so table content (including FAILED/ERROR rows) never changes its exit code. Code 99 still applies if the invocation itself can't be serviced (see below).
+
+`enge run` grades the final state of every test and plan with the same precedence (**3 > 2 > 4 > 0**): its last result ERROR (or no xunit twice in a row) is 3, FAILED is 2, CANCELED or no result is 4, PASSED or SKIPPED is 0. Tasks it stopped waiting for (timed out, unreachable, or left without a cached result) also count as 4. It exits 1 when nothing was dispatched, and 3 when no generation-0 task produced xunit.
